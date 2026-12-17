@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.feiying.mapper.FyActivityMapper">
+
+    <resultMap type="FyActivity" id="FyActivityResult">
+        <id     property="activityId" column="activity_id" />
+        <result property="title" column="title" />
+        <result property="image" column="image" />
+        <result property="galleryImages" column="gallery_images" typeHandler="com.ruoyi.feiying.util.ImageListTypeHandler" />
+        <result property="video" column="video" />
+        <result property="category" column="category" />
+        <result property="dateText" column="date_text" />
+        <result property="scheduleText" column="schedule_text" />
+        <result property="durationText" column="duration_text" />
+        <result property="location" column="location" />
+        <result property="gatherPlace" column="gather_place" />
+        <result property="endPlace" column="end_place" />
+        <result property="waypoints" column="waypoints" />
+        <result property="routeText" column="route_text" />
+        <result property="price" column="price" />
+        <result property="rating" column="rating" />
+        <result property="commentCount" column="comment_count" />
+        <result property="recruitStatus" column="recruit_status" />
+        <result property="joined" column="joined" />
+        <result property="capacity" column="capacity" />
+        <result property="isFeatured" column="is_featured" />
+        <result property="intro" column="intro" />
+        <result property="introBlocks" column="intro_blocks" typeHandler="com.ruoyi.feiying.util.ContentBlocksTypeHandler" />
+        <result property="vehicleRequirementsBlocks" column="vehicle_requirements_blocks" typeHandler="com.ruoyi.feiying.util.ContentBlocksTypeHandler" />
+        <result property="logisticsServicesBlocks" column="logistics_services_blocks" typeHandler="com.ruoyi.feiying.util.ContentBlocksTypeHandler" />
+        <result property="feeIncludesBlocks" column="fee_includes_blocks" typeHandler="com.ruoyi.feiying.util.ContentBlocksTypeHandler" />
+        <result property="feeExcludesBlocks" column="fee_excludes_blocks" typeHandler="com.ruoyi.feiying.util.ContentBlocksTypeHandler" />
+        <result property="officialArticleUrl" column="official_article_url" />
+        <result property="guideQrImage" column="guide_qr_image" />
+        <result property="riskNotice" column="risk_notice" />
+        <result property="orderNum" column="order_num" />
+        <result property="status" column="status" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+        <result property="remark" column="remark" />
+    </resultMap>
+
+    <sql id="selectFyActivityVo">
+        select activity_id, title, image, gallery_images, video, category, date_text, schedule_text, duration_text, location, gather_place, end_place, waypoints, route_text, price, rating, comment_count, recruit_status, joined, capacity, is_featured, intro, intro_blocks, vehicle_requirements_blocks, logistics_services_blocks, fee_includes_blocks, fee_excludes_blocks, official_article_url, guide_qr_image, risk_notice, order_num, status, create_by, create_time, update_by, update_time, remark from fy_activity
+    </sql>
+
+    <select id="selectFyActivityList" parameterType="FyActivity" resultMap="FyActivityResult">
+        <include refid="selectFyActivityVo"/>
+        <where>
+            del_flag = '0'
+            <if test="title != null and title != ''"> and title like concat('%', #{title}, '%')</if>
+            <if test="category != null and category != ''"> and category = #{category}</if>
+            <if test="location != null and location != ''"> and location like concat('%', #{location}, '%')</if>
+            <if test="gatherPlace != null and gatherPlace != ''"> and gather_place like concat('%', #{gatherPlace}, '%')</if>
+            <if test="recruitStatus != null and recruitStatus != ''"> and recruit_status = #{recruitStatus}</if>
+            <if test="isFeatured != null and isFeatured != ''"> and is_featured = #{isFeatured}</if>
+            <if test="status != null and status != ''"> and status = #{status}</if>
+        </where>
+        order by order_num asc, activity_id asc
+    </select>
+
+    <select id="selectFyActivityForUpdate" parameterType="Long" resultMap="FyActivityResult">
+        <include refid="selectFyActivityVo"/>
+        where activity_id = #{activityId} and del_flag = '0' for update
+    </select>
+
+    <select id="selectFyActivityByActivityId" parameterType="Long" resultMap="FyActivityResult">
+        <include refid="selectFyActivityVo"/>
+        where activity_id = #{activityId} and del_flag = '0'
+    </select>
+
+    <insert id="insertFyActivity" parameterType="FyActivity" useGeneratedKeys="true" keyProperty="activityId">
+        insert into fy_activity
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="activityId != null">activity_id,</if>
+            <if test="title != null">title,</if>
+            <if test="image != null">image,</if>
+            <if test="galleryImages != null">gallery_images,</if>
+            <if test="video != null">video,</if>
+            <if test="category != null">category,</if>
+            <if test="dateText != null">date_text,</if>
+            <if test="scheduleText != null">schedule_text,</if>
+            <if test="durationText != null">duration_text,</if>
+            <if test="location != null">location,</if>
+            <if test="gatherPlace != null">gather_place,</if>
+            <if test="endPlace != null">end_place,</if>
+            <if test="waypoints != null">waypoints,</if>
+            <if test="routeText != null">route_text,</if>
+            <if test="price != null">price,</if>
+            <if test="rating != null">rating,</if>
+            <if test="commentCount != null">comment_count,</if>
+            <if test="recruitStatus != null">recruit_status,</if>
+            <if test="joined != null">joined,</if>
+            <if test="capacity != null">capacity,</if>
+            <if test="isFeatured != null">is_featured,</if>
+            <if test="intro != null">intro,</if>
+            <if test="introBlocks != null">intro_blocks,</if>
+            <if test="vehicleRequirementsBlocks != null">vehicle_requirements_blocks,</if>
+            <if test="logisticsServicesBlocks != null">logistics_services_blocks,</if>
+            <if test="feeIncludesBlocks != null">fee_includes_blocks,</if>
+            <if test="feeExcludesBlocks != null">fee_excludes_blocks,</if>
+            <if test="officialArticleUrl != null">official_article_url,</if>
+            <if test="guideQrImage != null">guide_qr_image,</if>
+            <if test="riskNotice != null">risk_notice,</if>
+            <if test="orderNum != null">order_num,</if>
+            <if test="status != null">status,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="activityId != null">#{activityId},</if>
+            <if test="title != null">#{title},</if>
+            <if test="image != null">#{image},</if>
+            <if test="galleryImages != null">#{galleryImages,typeHandler=com.ruoyi.feiying.util.ImageListTypeHandler},</if>
+            <if test="video != null">#{video},</if>
+            <if test="category != null">#{category},</if>
+            <if test="dateText != null">#{dateText},</if>
+            <if test="scheduleText != null">#{scheduleText},</if>
+            <if test="durationText != null">#{durationText},</if>
+            <if test="location != null">#{location},</if>
+            <if test="gatherPlace != null">#{gatherPlace},</if>
+            <if test="endPlace != null">#{endPlace},</if>
+            <if test="waypoints != null">#{waypoints},</if>
+            <if test="routeText != null">#{routeText},</if>
+            <if test="price != null">#{price},</if>
+            <if test="rating != null">#{rating},</if>
+            <if test="commentCount != null">#{commentCount},</if>
+            <if test="recruitStatus != null">#{recruitStatus},</if>
+            <if test="joined != null">#{joined},</if>
+            <if test="capacity != null">#{capacity},</if>
+            <if test="isFeatured != null">#{isFeatured},</if>
+            <if test="intro != null">#{intro},</if>
+            <if test="introBlocks != null">#{introBlocks,typeHandler=com.ruoyi.feiying.util.ContentBlocksTypeHandler},</if>
+            <if test="vehicleRequirementsBlocks != null">#{vehicleRequirementsBlocks,typeHandler=com.ruoyi.feiying.util.ContentBlocksTypeHandler},</if>
+            <if test="logisticsServicesBlocks != null">#{logisticsServicesBlocks,typeHandler=com.ruoyi.feiying.util.ContentBlocksTypeHandler},</if>
+            <if test="feeIncludesBlocks != null">#{feeIncludesBlocks,typeHandler=com.ruoyi.feiying.util.ContentBlocksTypeHandler},</if>
+            <if test="feeExcludesBlocks != null">#{feeExcludesBlocks,typeHandler=com.ruoyi.feiying.util.ContentBlocksTypeHandler},</if>
+            <if test="officialArticleUrl != null">#{officialArticleUrl},</if>
+            <if test="guideQrImage != null">#{guideQrImage},</if>
+            <if test="riskNotice != null">#{riskNotice},</if>
+            <if test="orderNum != null">#{orderNum},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateFyActivity" parameterType="FyActivity">
+        update fy_activity
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="title != null">title = #{title},</if>
+            <if test="image != null">image = #{image},</if>
+            <if test="galleryImages != null">gallery_images = #{galleryImages,typeHandler=com.ruoyi.feiying.util.ImageListTypeHandler},</if>
+            <if test="video != null">video = #{video},</if>
+            <if test="category != null">category = #{category},</if>
+            <if test="dateText != null">date_text = #{dateText},</if>
+            <if test="scheduleText != null">schedule_text = #{scheduleText},</if>
+            <if test="durationText != null">duration_text = #{durationText},</if>
+            <if test="location != null">location = #{location},</if>
+            <if test="gatherPlace != null">gather_place = #{gatherPlace},</if>
+            <if test="endPlace != null">end_place = #{endPlace},</if>
+            <if test="waypoints != null">waypoints = #{waypoints},</if>
+            <if test="routeText != null">route_text = #{routeText},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="rating != null">rating = #{rating},</if>
+            <if test="commentCount != null">comment_count = #{commentCount},</if>
+            <if test="recruitStatus != null">recruit_status = #{recruitStatus},</if>
+            <if test="joined != null">joined = #{joined},</if>
+            <if test="capacity != null">capacity = #{capacity},</if>
+            <if test="isFeatured != null">is_featured = #{isFeatured},</if>
+            <if test="intro != null">intro = #{intro},</if>
+            <if test="introBlocks != null">intro_blocks = #{introBlocks,typeHandler=com.ruoyi.feiying.util.ContentBlocksTypeHandler},</if>
+            <if test="vehicleRequirementsBlocks != null">vehicle_requirements_blocks = #{vehicleRequirementsBlocks,typeHandler=com.ruoyi.feiying.util.ContentBlocksTypeHandler},</if>
+            <if test="logisticsServicesBlocks != null">logistics_services_blocks = #{logisticsServicesBlocks,typeHandler=com.ruoyi.feiying.util.ContentBlocksTypeHandler},</if>
+            <if test="feeIncludesBlocks != null">fee_includes_blocks = #{feeIncludesBlocks,typeHandler=com.ruoyi.feiying.util.ContentBlocksTypeHandler},</if>
+            <if test="feeExcludesBlocks != null">fee_excludes_blocks = #{feeExcludesBlocks,typeHandler=com.ruoyi.feiying.util.ContentBlocksTypeHandler},</if>
+            <if test="officialArticleUrl != null">official_article_url = #{officialArticleUrl},</if>
+            <if test="guideQrImage != null">guide_qr_image = #{guideQrImage},</if>
+            <if test="riskNotice != null">risk_notice = #{riskNotice},</if>
+            <if test="orderNum != null">order_num = #{orderNum},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where activity_id = #{activityId}
+    </update>
+
+    <update id="deleteFyActivityByActivityId" parameterType="Long">
+        update fy_activity set del_flag = '2' where activity_id = #{activityId}
+    </update>
+
+    <update id="increaseJoined">
+        update fy_activity
+        set joined = joined + #{people}, update_time = sysdate()
+        where activity_id = #{activityId}
+          and del_flag = '0'
+          and status = '0'
+          and recruit_closed_manually = 0
+          and (capacity = 0 or joined + #{people} &lt;= capacity)
+    </update>
+
+    <update id="decreaseJoined">
+        update fy_activity
+        set joined = greatest(joined - #{people}, 0), update_time = sysdate()
+        where activity_id = #{activityId} and del_flag = '0'
+    </update>
+
+    <update id="deleteFyActivityByActivityIds" parameterType="String">
+        update fy_activity set del_flag = '2' where activity_id in
+        <foreach item="activityId" collection="array" open="(" separator="," close=")">
+            #{activityId}
+        </foreach>
+    </update>
+</mapper>

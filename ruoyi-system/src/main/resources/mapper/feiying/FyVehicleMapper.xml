@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.feiying.mapper.FyVehicleMapper">
+
+    <resultMap type="FyVehicle" id="FyVehicleResult">
+        <id     property="vehicleId" column="vehicle_id" />
+        <result property="memberId" column="member_id" />
+        <result property="name" column="name" />
+        <result property="model" column="model" />
+        <result property="plate" column="plate" />
+        <result property="purchaseDate" column="purchase_date" />
+        <result property="configs" column="configs" />
+        <result property="image" column="image" />
+        <result property="completion" column="completion" />
+        <result property="isDefault" column="is_default" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+        <result property="remark" column="remark" />
+    </resultMap>
+
+    <sql id="selectFyVehicleVo">
+        select vehicle_id, member_id, name, model, plate, purchase_date, configs, image, completion, is_default, create_by, create_time, update_by, update_time, remark from fy_vehicle
+    </sql>
+
+    <select id="selectFyVehicleList" parameterType="FyVehicle" resultMap="FyVehicleResult">
+        <include refid="selectFyVehicleVo"/>
+        <where>
+            del_flag = '0'
+            <if test="memberId != null"> and member_id = #{memberId}</if>
+            <if test="name != null and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="model != null and model != ''"> and model like concat('%', #{model}, '%')</if>
+            <if test="plate != null and plate != ''"> and plate like concat('%', #{plate}, '%')</if>
+            <if test="isDefault != null and isDefault != ''"> and is_default = #{isDefault}</if>
+        </where>
+        order by is_default desc, vehicle_id desc
+    </select>
+
+    <select id="selectFyVehicleByVehicleId" parameterType="Long" resultMap="FyVehicleResult">
+        <include refid="selectFyVehicleVo"/>
+        where vehicle_id = #{vehicleId} and del_flag = '0'
+    </select>
+
+    <insert id="insertFyVehicle" parameterType="FyVehicle" useGeneratedKeys="true" keyProperty="vehicleId">
+        insert into fy_vehicle
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="vehicleId != null">vehicle_id,</if>
+            <if test="memberId != null">member_id,</if>
+            <if test="name != null">name,</if>
+            <if test="model != null">model,</if>
+            <if test="plate != null">plate,</if>
+            <if test="purchaseDate != null">purchase_date,</if>
+            <if test="configs != null">configs,</if>
+            <if test="image != null">image,</if>
+            <if test="completion != null">completion,</if>
+            <if test="isDefault != null">is_default,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="vehicleId != null">#{vehicleId},</if>
+            <if test="memberId != null">#{memberId},</if>
+            <if test="name != null">#{name},</if>
+            <if test="model != null">#{model},</if>
+            <if test="plate != null">#{plate},</if>
+            <if test="purchaseDate != null">#{purchaseDate},</if>
+            <if test="configs != null">#{configs},</if>
+            <if test="image != null">#{image},</if>
+            <if test="completion != null">#{completion},</if>
+            <if test="isDefault != null">#{isDefault},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateFyVehicle" parameterType="FyVehicle">
+        update fy_vehicle
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="memberId != null">member_id = #{memberId},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="model != null">model = #{model},</if>
+            <if test="plate != null">plate = #{plate},</if>
+            <if test="purchaseDate != null">purchase_date = #{purchaseDate},</if>
+            <if test="configs != null">configs = #{configs},</if>
+            <if test="image != null">image = #{image},</if>
+            <if test="completion != null">completion = #{completion},</if>
+            <if test="isDefault != null">is_default = #{isDefault},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where vehicle_id = #{vehicleId}
+    </update>
+
+    <update id="deleteFyVehicleByVehicleId" parameterType="Long">
+        update fy_vehicle set del_flag = '2' where vehicle_id = #{vehicleId}
+    </update>
+
+    <update id="deleteFyVehicleByVehicleIds" parameterType="String">
+        update fy_vehicle set del_flag = '2' where vehicle_id in
+        <foreach item="vehicleId" collection="array" open="(" separator="," close=")">
+            #{vehicleId}
+        </foreach>
+    </update>
+</mapper>

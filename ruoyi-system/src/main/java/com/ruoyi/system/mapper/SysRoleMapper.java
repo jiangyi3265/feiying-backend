@@ -81,6 +81,10 @@ public interface SysRoleMapper
      */
     public int updateRole(SysRole role);
 
+    public int updateRoleStatus(SysRole role);
+
+    public int updateRoleDataScope(SysRole role);
+
     /**
      * 新增角色信息
      * 

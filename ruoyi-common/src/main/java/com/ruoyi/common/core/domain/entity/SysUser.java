@@ -64,6 +64,14 @@ public class SysUser extends BaseEntity
     /** 删除标志（0代表存在 2代表删除） */
     private String delFlag;
 
+    /** Server-owned session revision, never accepted as an update field. */
+    private Long authVersion = 0L;
+
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    public Long getAuthVersion() { return authVersion; }
+
+    public void setAuthVersion(Long authVersion) { this.authVersion = authVersion; }
+
     /** 最后登录IP */
     @Excel(name = "最后登录IP", type = Type.EXPORT)
     private String loginIp;
@@ -143,7 +151,7 @@ public class SysUser extends BaseEntity
 
     @Xss(message = "用户账号不能包含脚本字符")
     @NotBlank(message = "用户账号不能为空")
-    @Size(min = 0, max = 30, message = "用户账号长度不能超过30个字符")
+    @Size(min = 2, max = 30, message = "用户账号长度必须为2至30个字符")
     public String getUserName()
     {
         return userName;

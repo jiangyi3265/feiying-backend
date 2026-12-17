@@ -138,6 +138,17 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
  		where role_id = #{roleId}
 	</update>
 	
+    <update id="updateRoleStatus" parameterType="SysRole">
+        update sys_role set status=#{status}, update_by=#{updateBy}, update_time=sysdate()
+        where role_id=#{roleId} and del_flag='0'
+    </update>
+
+    <update id="updateRoleDataScope" parameterType="SysRole">
+        update sys_role set data_scope=#{dataScope}, dept_check_strictly=#{deptCheckStrictly},
+            update_by=#{updateBy}, update_time=sysdate()
+        where role_id=#{roleId} and del_flag='0'
+    </update>
+
 	<delete id="deleteRoleById" parameterType="Long">
  		update sys_role set del_flag = '2' where role_id = #{roleId}
  	</delete>
@@ -149,4 +160,4 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </foreach> 
  	</delete>
  	
-</mapper> 
+</mapper>

@@ -59,3 +59,7 @@ nbdist/
 *.keystore
 /uploads/
 /logs/
+/.qa-runtime/
+
+# Local acceptance screenshots, logs and upload reports
+/commercial-qa/

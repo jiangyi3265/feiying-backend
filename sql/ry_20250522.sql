@@ -242,6 +242,8 @@ insert into sys_dict_type values(2, '菜单状态',  'sys_show_hide',      '0', 
 insert into sys_dict_type values(3, '系统开关',  'sys_normal_disable', '0', 'admin', sysdate(), '', null, '');
 insert into sys_dict_type values(6, '系统是否',  'sys_yes_no',         '0', 'admin', sysdate(), '', null, '');
 insert into sys_dict_type values(10, '系统状态', 'sys_common_status',  '0', 'admin', sysdate(), '', null, '');
+insert into sys_dict_type values(8, '通知类型', 'sys_notice_type', '0', 'admin', sysdate(), '', null, '');
+insert into sys_dict_type values(9, '通知状态', 'sys_notice_status', '0', 'admin', sysdate(), '', null, '');
 
 
 -- ----------------------------
@@ -277,6 +279,10 @@ insert into sys_dict_data values(12, 1, '是',  'Y', 'sys_yes_no',         '', '
 insert into sys_dict_data values(13, 2, '否',  'N', 'sys_yes_no',         '', 'danger',  'N', '0', 'admin', sysdate(), '', null, '');
 insert into sys_dict_data values(28, 1, '成功', '0', 'sys_common_status', '', 'primary', 'N', '0', 'admin', sysdate(), '', null, '');
 insert into sys_dict_data values(29, 2, '失败', '1', 'sys_common_status', '', 'danger',  'N', '0', 'admin', sysdate(), '', null, '');
+insert into sys_dict_data values(14, 1, '通知', '1', 'sys_notice_type', '', 'warning', 'Y', '0', 'admin', sysdate(), '', null, '');
+insert into sys_dict_data values(15, 2, '公告', '2', 'sys_notice_type', '', 'success', 'N', '0', 'admin', sysdate(), '', null, '');
+insert into sys_dict_data values(16, 1, '正常', '0', 'sys_notice_status', '', 'primary', 'Y', '0', 'admin', sysdate(), '', null, '');
+insert into sys_dict_data values(17, 2, '关闭', '1', 'sys_notice_status', '', 'danger', 'N', '0', 'admin', sysdate(), '', null, '');
 
 
 -- ----------------------------

@@ -41,8 +41,8 @@ public class TokenService
     @Value("${token.secret}")
     private String secret;
 
-    // 令牌有效期（默认30分钟）
-    @Value("${token.expireTime}")
+    // 后台会话有效期，默认8小时，可通过配置覆盖。
+    @Value("${token.expireTime:480}")
     private int expireTime;
 
     protected static final long MILLIS_SECOND = 1000;
@@ -53,6 +53,12 @@ public class TokenService
 
     @Autowired
     private RedisCache redisCache;
+
+    @Autowired
+    private com.ruoyi.system.mapper.SysUserMapper userMapper;
+
+    @Autowired
+    private SysPermissionService permissionService;
 
     /**
      * 获取用户身份信息
@@ -72,6 +78,17 @@ public class TokenService
                 String uuid = (String) claims.get(Constants.LOGIN_USER_KEY);
                 String userKey = getTokenKey(uuid);
                 LoginUser user = redisCache.getCacheObject(userKey);
+                if (user == null) return null;
+                com.ruoyi.common.core.domain.entity.SysUser current = userMapper.selectUserById(user.getUserId());
+                if (!com.ruoyi.common.utils.AdminSessionPolicy.acceptsVersion(user.getSessionVersion(), current))
+                {
+                    redisCache.deleteObject(userKey);
+                    return null;
+                }
+                // Permissions/data scope must reflect changes made after login, not the Redis snapshot.
+                user.setPermissions(permissionService.getMenuPermission(current));
+                user.setUser(current);
+                user.setDeptId(current.getDeptId());
                 return user;
             }
             catch (Exception e)
@@ -89,6 +106,7 @@ public class TokenService
     {
         if (StringUtils.isNotNull(loginUser) && StringUtils.isNotEmpty(loginUser.getToken()))
         {
+            loginUser.setSessionVersion(com.ruoyi.common.utils.AdminSessionPolicy.version(loginUser.getUser()));
             refreshToken(loginUser);
         }
     }
@@ -113,6 +131,7 @@ public class TokenService
      */
     public String createToken(LoginUser loginUser)
     {
+        loginUser.setSessionVersion(com.ruoyi.common.utils.AdminSessionPolicy.version(loginUser.getUser()));
         String token = IdUtils.fastUUID();
         loginUser.setToken(token);
         setUserAgent(loginUser);
@@ -125,16 +144,16 @@ public class TokenService
     }
 
     /**
-     * 验证令牌有效期，相差不足20分钟，自动刷新缓存
+     * 活跃会话最多每分钟续期一次，旧的短期会话会在下次请求时延长。
      * 
      * @param loginUser 登录信息
      * @return 令牌
      */
     public void verifyToken(LoginUser loginUser)
     {
-        long expireTime = loginUser.getExpireTime();
-        long currentTime = System.currentTimeMillis();
-        if (expireTime - currentTime <= MILLIS_MINUTE_TWENTY)
+        long remainingTime = loginUser.getExpireTime() - System.currentTimeMillis();
+        long refreshWindow = Math.max(MILLIS_MINUTE_TWENTY, (expireTime - 1L) * MILLIS_MINUTE);
+        if (remainingTime <= refreshWindow)
         {
             refreshToken(loginUser);
         }

@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.feiying.mapper.FyProductMapper">
+
+    <resultMap type="FyProduct" id="FyProductResult">
+        <id     property="productId" column="product_id" />
+        <result property="title" column="title" />
+        <result property="image" column="image" />
+        <result property="galleryImages" column="gallery_images" typeHandler="com.ruoyi.feiying.util.ImageListTypeHandler" />
+        <result property="introBlocks" column="intro_blocks" typeHandler="com.ruoyi.feiying.util.ContentBlocksTypeHandler" />
+        <result property="parameters" column="parameters_text" />
+        <result property="purchaseNotice" column="purchase_notice" />
+
+        <result property="category" column="category" />
+        <result property="spec" column="spec" />
+        <result property="price" column="price" />
+        <result property="badge" column="badge" />
+        <result property="orderNum" column="order_num" />
+        <result property="status" column="status" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+        <result property="remark" column="remark" />
+    </resultMap>
+
+    <sql id="selectFyProductVo">
+        select product_id, title, image, gallery_images, intro_blocks, parameters_text, purchase_notice, category, spec, price, badge, order_num, status, create_by, create_time, update_by, update_time, remark from fy_product
+    </sql>
+
+    <select id="selectFyProductList" parameterType="FyProduct" resultMap="FyProductResult">
+        <include refid="selectFyProductVo"/>
+        <where>
+            del_flag = '0'
+            <if test="title != null and title != ''"> and title like concat('%', #{title}, '%')</if>
+            <if test="category != null and category != ''"> and category = #{category}</if>
+            <if test="status != null and status != ''"> and status = #{status}</if>
+        </where>
+        order by order_num asc, product_id asc
+    </select>
+
+    <select id="selectFyProductByProductId" parameterType="Long" resultMap="FyProductResult">
+        <include refid="selectFyProductVo"/>
+        where product_id = #{productId} and del_flag = '0'
+    </select>
+
+    <insert id="insertFyProduct" parameterType="FyProduct" useGeneratedKeys="true" keyProperty="productId">
+        insert into fy_product
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="productId != null">product_id,</if>
+            <if test="title != null">title,</if>
+            <if test="image != null">image,</if>
+            <if test="galleryImages != null">gallery_images,</if>
+            <if test="introBlocks != null">intro_blocks,</if>
+            <if test="parameters != null">parameters_text,</if>
+            <if test="purchaseNotice != null">purchase_notice,</if>
+            <if test="category != null">category,</if>
+            <if test="spec != null">spec,</if>
+            <if test="price != null">price,</if>
+            <if test="badge != null">badge,</if>
+            <if test="orderNum != null">order_num,</if>
+            <if test="status != null">status,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="productId != null">#{productId},</if>
+            <if test="title != null">#{title},</if>
+            <if test="image != null">#{image},</if>
+            <if test="galleryImages != null">#{galleryImages,typeHandler=com.ruoyi.feiying.util.ImageListTypeHandler},</if>
+            <if test="introBlocks != null">#{introBlocks,typeHandler=com.ruoyi.feiying.util.ContentBlocksTypeHandler},</if>
+            <if test="parameters != null">#{parameters},</if>
+            <if test="purchaseNotice != null">#{purchaseNotice},</if>
+            <if test="category != null">#{category},</if>
+            <if test="spec != null">#{spec},</if>
+            <if test="price != null">#{price},</if>
+            <if test="badge != null">#{badge},</if>
+            <if test="orderNum != null">#{orderNum},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateFyProduct" parameterType="FyProduct">
+        update fy_product
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="title != null">title = #{title},</if>
+            <if test="image != null">image = #{image},</if>
+            <if test="galleryImages != null">gallery_images = #{galleryImages,typeHandler=com.ruoyi.feiying.util.ImageListTypeHandler},</if>
+            <if test="introBlocks != null">intro_blocks = #{introBlocks,typeHandler=com.ruoyi.feiying.util.ContentBlocksTypeHandler},</if>
+            <if test="parameters != null">parameters_text = #{parameters},</if>
+            <if test="purchaseNotice != null">purchase_notice = #{purchaseNotice},</if>
+            <if test="category != null">category = #{category},</if>
+            <if test="spec != null">spec = #{spec},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="badge != null">badge = #{badge},</if>
+            <if test="orderNum != null">order_num = #{orderNum},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where product_id = #{productId}
+    </update>
+
+    <update id="deleteFyProductByProductId" parameterType="Long">
+        update fy_product set del_flag = '2' where product_id = #{productId}
+    </update>
+
+    <update id="deleteFyProductByProductIds" parameterType="String">
+        update fy_product set del_flag = '2' where product_id in
+        <foreach item="productId" collection="array" open="(" separator="," close=")">
+            #{productId}
+        </foreach>
+    </update>
+</mapper>

@@ -1,0 +1,173 @@
+[
+  {
+    "key": "radio",
+    "label": "车台",
+    "required": true,
+    "options": [
+      {
+        "label": "有",
+        "value": "车台：有"
+      },
+      {
+        "label": "无",
+        "value": "车台：无"
+      }
+    ]
+  },
+  {
+    "key": "winch",
+    "label": "绞盘",
+    "required": true,
+    "options": [
+      {
+        "label": "前绞盘",
+        "value": "绞盘：前绞盘"
+      },
+      {
+        "label": "后绞盘",
+        "value": "绞盘：后绞盘"
+      },
+      {
+        "label": "前后都有",
+        "value": "绞盘：前后都有"
+      },
+      {
+        "label": "无",
+        "value": "绞盘：无"
+      }
+    ]
+  },
+  {
+    "key": "rope",
+    "label": "救援绳",
+    "required": true,
+    "options": [
+      {
+        "label": "有",
+        "value": "救援绳：有"
+      },
+      {
+        "label": "无",
+        "value": "救援绳：无"
+      }
+    ]
+  },
+  {
+    "key": "skid",
+    "label": "护板",
+    "required": true,
+    "options": [
+      {
+        "label": "有",
+        "value": "护板：有"
+      },
+      {
+        "label": "无",
+        "value": "护板：无"
+      }
+    ]
+  },
+  {
+    "key": "lights",
+    "label": "辅助灯光",
+    "required": true,
+    "options": [
+      {
+        "label": "有",
+        "value": "辅助灯光：有"
+      },
+      {
+        "label": "无",
+        "value": "辅助灯光：无"
+      }
+    ]
+  },
+  {
+    "key": "lift",
+    "label": "升高",
+    "required": false,
+    "options": [
+      {
+        "label": "1.5寸",
+        "value": "升高1.5寸"
+      },
+      {
+        "label": "2.5寸",
+        "value": "升高2.5寸"
+      },
+      {
+        "label": "3.5寸",
+        "value": "升高3.5寸"
+      },
+      {
+        "label": "4寸以上",
+        "value": "升高4寸以上"
+      }
+    ]
+  },
+  {
+    "key": "tyres",
+    "label": "轮胎",
+    "required": false,
+    "options": [
+      {
+        "label": "265",
+        "value": "轮胎265"
+      },
+      {
+        "label": "285",
+        "value": "轮胎285"
+      },
+      {
+        "label": "315（35）",
+        "value": "轮胎315（35）"
+      },
+      {
+        "label": "37以上",
+        "value": "轮胎37以上"
+      }
+    ]
+  },
+  {
+    "key": "appearance",
+    "label": "外观",
+    "required": false,
+    "options": [
+      {
+        "label": "前越野杠",
+        "value": "前越野杠"
+      },
+      {
+        "label": "后越野杠",
+        "value": "后越野杠"
+      },
+      {
+        "label": "侧杠",
+        "value": "侧杠"
+      },
+      {
+        "label": "行李架平台",
+        "value": "行李架平台"
+      }
+    ]
+  },
+  {
+    "key": "range",
+    "label": "续航",
+    "required": false,
+    "options": [
+      {
+        "label": "副油箱",
+        "value": "副油箱"
+      },
+      {
+        "label": "油桶",
+        "value": "油桶"
+      },
+      {
+        "label": "备胎",
+        "value": "备胎"
+      }
+    ]
+  }
+]

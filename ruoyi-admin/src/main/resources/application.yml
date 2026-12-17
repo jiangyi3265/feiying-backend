@@ -35,8 +35,8 @@ spring:
     active: druid
   servlet:
     multipart:
-      max-file-size: 10MB
-      max-request-size: 20MB
+      max-file-size: 1024MB
+      max-request-size: 1034MB
   devtools:
     restart:
       enabled: true
@@ -57,7 +57,7 @@ token:
   header: Authorization
   # Required on a fresh clone; never commit a shared signing secret.
   secret: ${TOKEN_SECRET}
-  expireTime: 30
+  expireTime: ${ADMIN_SESSION_MINUTES:480}
 
 mybatis:
   typeAliasesPackage: com.ruoyi.**.domain
@@ -81,3 +81,8 @@ xss:
   enabled: true
   excludes: /system/notice
   urlPatterns: /system/*,/monitor/*,/tool/*
+
+# 飞鹰用户端配置
+feiying:
+  app:
+    tokenExpireDays: ${APP_TOKEN_EXPIRE_DAYS:7}

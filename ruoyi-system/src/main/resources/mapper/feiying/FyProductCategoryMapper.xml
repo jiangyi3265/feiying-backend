@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.feiying.mapper.FyProductCategoryMapper">
+
+    <resultMap type="FyProductCategory" id="FyProductCategoryResult">
+        <id     property="categoryId" column="category_id" />
+        <result property="label" column="label" />
+        <result property="icon" column="icon" />
+        <result property="orderNum" column="order_num" />
+        <result property="status" column="status" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <sql id="selectFyProductCategoryVo">
+        select category_id, label, icon, order_num, status, create_by, create_time, update_by, update_time from fy_product_category
+    </sql>
+
+    <select id="selectFyProductCategoryList" parameterType="FyProductCategory" resultMap="FyProductCategoryResult">
+        <include refid="selectFyProductCategoryVo"/>
+        <where>
+            <if test="label != null and label != ''"> and label like concat('%', #{label}, '%')</if>
+            <if test="status != null and status != ''"> and status = #{status}</if>
+        </where>
+        order by order_num asc, category_id asc
+    </select>
+
+    <select id="selectFyProductCategoryByCategoryId" parameterType="Long" resultMap="FyProductCategoryResult">
+        <include refid="selectFyProductCategoryVo"/>
+        where category_id = #{categoryId}
+    </select>
+
+    <insert id="insertFyProductCategory" parameterType="FyProductCategory" useGeneratedKeys="true" keyProperty="categoryId">
+        insert into fy_product_category
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="categoryId != null">category_id,</if>
+            <if test="label != null">label,</if>
+            <if test="icon != null">icon,</if>
+            <if test="orderNum != null">order_num,</if>
+            <if test="status != null">status,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="categoryId != null">#{categoryId},</if>
+            <if test="label != null">#{label},</if>
+            <if test="icon != null">#{icon},</if>
+            <if test="orderNum != null">#{orderNum},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateFyProductCategory" parameterType="FyProductCategory">
+        update fy_product_category
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="label != null">label = #{label},</if>
+            <if test="icon != null">icon = #{icon},</if>
+            <if test="orderNum != null">order_num = #{orderNum},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where category_id = #{categoryId}
+    </update>
+
+    <delete id="deleteFyProductCategoryByCategoryId" parameterType="Long">
+        delete from fy_product_category where category_id = #{categoryId}
+    </delete>
+
+    <delete id="deleteFyProductCategoryByCategoryIds" parameterType="String">
+        delete from fy_product_category where category_id in
+        <foreach item="categoryId" collection="array" open="(" separator="," close=")">
+            #{categoryId}
+        </foreach>
+    </delete>
+</mapper>

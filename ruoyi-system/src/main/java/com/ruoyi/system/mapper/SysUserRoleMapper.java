@@ -43,6 +43,8 @@ public interface SysUserRoleMapper
      */
     public int batchUserRole(List<SysUserRole> userRoleList);
 
+    public int batchUserRoleIdempotent(List<SysUserRole> userRoleList);
+
     /**
      * 删除用户和角色关联信息
      * 

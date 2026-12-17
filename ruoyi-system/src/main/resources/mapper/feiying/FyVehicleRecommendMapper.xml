@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.feiying.mapper.FyVehicleRecommendMapper">
+
+    <resultMap type="FyVehicleRecommend" id="FyVehicleRecommendResult">
+        <id     property="recommendId" column="recommend_id" />
+        <result property="modelKeywords" column="model_keywords" />
+        <result property="requiredConfigs" column="required_configs" />
+        <result property="missingConfigs" column="missing_configs" />
+        <result property="title" column="title" />
+        <result property="description" column="description" />
+        <result property="image" column="image" />
+        <result property="priority" column="priority" />
+        <result property="productId" column="product_id" />
+        <result property="orderNum" column="order_num" />
+        <result property="status" column="status" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <sql id="selectFyVehicleRecommendVo">
+        select model_keywords, recommend_id, title, description, image, priority, product_id, order_num, status, create_by, create_time, update_by, update_time, required_configs, missing_configs from fy_vehicle_recommend
+    </sql>
+
+    <select id="selectFyVehicleRecommendList" parameterType="FyVehicleRecommend" resultMap="FyVehicleRecommendResult">
+        <include refid="selectFyVehicleRecommendVo"/>
+        <where>
+            <if test="title != null and title != ''"> and title like concat('%', #{title}, '%')</if>
+            <if test="priority != null and priority != ''"> and priority = #{priority}</if>
+            <if test="status != null and status != ''"> and status = #{status}</if>
+        </where>
+        order by order_num asc, recommend_id asc
+    </select>
+
+    <select id="selectFyVehicleRecommendByRecommendId" parameterType="Long" resultMap="FyVehicleRecommendResult">
+        <include refid="selectFyVehicleRecommendVo"/>
+        where recommend_id = #{recommendId}
+    </select>
+
+    <insert id="insertFyVehicleRecommend" parameterType="FyVehicleRecommend" useGeneratedKeys="true" keyProperty="recommendId">
+        insert into fy_vehicle_recommend
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="recommendId != null">recommend_id,</if>
+            <if test="modelKeywords != null">model_keywords,</if>
+            <if test="requiredConfigs != null">required_configs,</if>
+            <if test="missingConfigs != null">missing_configs,</if>
+            <if test="title != null">title,</if>
+            <if test="description != null">description,</if>
+            <if test="image != null">image,</if>
+            <if test="priority != null">priority,</if>
+            <if test="productId != null">product_id,</if>
+            <if test="orderNum != null">order_num,</if>
+            <if test="status != null">status,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="recommendId != null">#{recommendId},</if>
+            <if test="modelKeywords != null">#{modelKeywords},</if>
+            <if test="requiredConfigs != null">#{requiredConfigs},</if>
+            <if test="missingConfigs != null">#{missingConfigs},</if>
+            <if test="title != null">#{title},</if>
+            <if test="description != null">#{description},</if>
+            <if test="image != null">#{image},</if>
+            <if test="priority != null">#{priority},</if>
+            <if test="productId != null">#{productId},</if>
+            <if test="orderNum != null">#{orderNum},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateFyVehicleRecommend" parameterType="FyVehicleRecommend">
+        update fy_vehicle_recommend
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="modelKeywords != null">model_keywords = #{modelKeywords},</if>
+            <if test="requiredConfigs != null">required_configs = #{requiredConfigs},</if>
+            <if test="missingConfigs != null">missing_configs = #{missingConfigs},</if>
+            <if test="title != null">title = #{title},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="image != null">image = #{image},</if>
+            <if test="priority != null">priority = #{priority},</if>
+            <if test="productId != null">product_id = #{productId},</if>
+            <if test="orderNum != null">order_num = #{orderNum},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where recommend_id = #{recommendId}
+    </update>
+
+    <delete id="deleteFyVehicleRecommendByRecommendId" parameterType="Long">
+        delete from fy_vehicle_recommend where recommend_id = #{recommendId}
+    </delete>
+
+    <delete id="deleteFyVehicleRecommendByRecommendIds" parameterType="String">
+        delete from fy_vehicle_recommend where recommend_id in
+        <foreach item="recommendId" collection="array" open="(" separator="," close=")">
+            #{recommendId}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.feiying.mapper.FyMemberMapper">
+
+    <resultMap type="FyMember" id="FyMemberResult">
+        <id     property="memberId" column="member_id" />
+        <result property="realName" column="real_name" />
+        <result property="birthday" column="birthday" />
+        <result property="idCardCipher" column="id_card_cipher" />
+        <result property="idCardLast4" column="id_card_last4" />
+        <result property="identityConsentTime" column="identity_consent_time" />
+        <result property="openId" column="open_id" />
+        <result property="phone" column="phone" />
+        <result property="passwordHash" column="password_hash" />
+        <result property="nickName" column="nick_name" />
+        <result property="avatar" column="avatar" />
+        <result property="levelName" column="level_name" />
+        <result property="earnings" column="earnings" />
+        <result property="withdrawable" column="withdrawable" />
+        <result property="shareCount" column="share_count" />
+        <result property="visitCount" column="visit_count" />
+        <result property="convertCount" column="convert_count" />
+        <result property="status" column="status" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+        <result property="remark" column="remark" />
+    </resultMap>
+
+    <sql id="selectFyMemberVo">
+        select real_name, birthday, id_card_cipher, id_card_last4, identity_consent_time, member_id, open_id, phone, password_hash, nick_name, avatar, level_name, earnings, withdrawable, share_count, visit_count, convert_count, status, create_by, create_time, update_by, update_time, remark from fy_member
+    </sql>
+
+    <select id="selectFyMemberList" parameterType="FyMember" resultMap="FyMemberResult">
+        <include refid="selectFyMemberVo"/>
+        <where>
+            del_flag = '0'
+            <if test="realName != null and realName != ''"> and real_name like concat('%', #{realName}, '%')</if>
+            <if test="birthdayDates != null and birthdayDates.size() > 0">
+                and status = '0' and DATE_FORMAT(birthday, '%m-%d') in
+                <foreach collection="birthdayDates" item="day" open="(" separator="," close=")">#{day}</foreach>
+            </if>
+            <if test="phone != null and phone != ''"> and phone like concat('%', #{phone}, '%')</if>
+            <if test="nickName != null and nickName != ''"> and nick_name like concat('%', #{nickName}, '%')</if>
+            <if test="status != null and status != ''"> and status = #{status}</if>
+        </where>
+        <choose>
+            <when test="birthdayDates != null and birthdayDates.size() > 0">
+                order by FIELD(DATE_FORMAT(birthday, '%m-%d'), <foreach collection="birthdayDates" item="day" separator=",">#{day}</foreach>), member_id desc
+            </when>
+            <otherwise>order by member_id desc</otherwise>
+        </choose>
+    </select>
+
+    <select id="selectFyMemberByMemberId" parameterType="Long" resultMap="FyMemberResult">
+        <include refid="selectFyMemberVo"/>
+        where member_id = #{memberId} and del_flag = '0'
+    </select>
+
+    <select id="selectFyMemberByPhone" parameterType="String" resultMap="FyMemberResult">
+        <include refid="selectFyMemberVo"/>
+        where phone = #{phone} and del_flag = '0'
+        limit 1
+    </select>
+
+    <insert id="insertFyMember" parameterType="FyMember" useGeneratedKeys="true" keyProperty="memberId">
+        insert into fy_member
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="realName != null">real_name,</if>
+            <if test="birthday != null">birthday,</if>
+            <if test="idCardCipher != null">id_card_cipher,</if>
+            <if test="idCardLast4 != null">id_card_last4,</if>
+            <if test="identityConsentTime != null">identity_consent_time,</if>
+            <if test="memberId != null">member_id,</if>
+            <if test="openId != null">open_id,</if>
+            <if test="phone != null">phone,</if>
+            <if test="passwordHash != null">password_hash,</if>
+            <if test="nickName != null">nick_name,</if>
+            <if test="avatar != null">avatar,</if>
+            <if test="levelName != null">level_name,</if>
+            <if test="earnings != null">earnings,</if>
+            <if test="withdrawable != null">withdrawable,</if>
+            <if test="shareCount != null">share_count,</if>
+            <if test="visitCount != null">visit_count,</if>
+            <if test="convertCount != null">convert_count,</if>
+            <if test="status != null">status,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="realName != null">#{realName},</if>
+            <if test="birthday != null">NULLIF(#{birthday}, ''),</if>
+            <if test="idCardCipher != null">#{idCardCipher},</if>
+            <if test="idCardLast4 != null">#{idCardLast4},</if>
+            <if test="identityConsentTime != null">#{identityConsentTime},</if>
+            <if test="memberId != null">#{memberId},</if>
+            <if test="openId != null">#{openId},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="passwordHash != null">#{passwordHash},</if>
+            <if test="nickName != null">#{nickName},</if>
+            <if test="avatar != null">#{avatar},</if>
+            <if test="levelName != null">#{levelName},</if>
+            <if test="earnings != null">#{earnings},</if>
+            <if test="withdrawable != null">#{withdrawable},</if>
+            <if test="shareCount != null">#{shareCount},</if>
+            <if test="visitCount != null">#{visitCount},</if>
+            <if test="convertCount != null">#{convertCount},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateFyMember" parameterType="FyMember">
+        update fy_member
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="realName != null">real_name = #{realName},</if>
+            <if test="birthday != null">birthday = NULLIF(#{birthday}, ''),</if>
+            <if test="idCardCipher != null">id_card_cipher = #{idCardCipher},</if>
+            <if test="idCardLast4 != null">id_card_last4 = #{idCardLast4},</if>
+            <if test="identityConsentTime != null">identity_consent_time = #{identityConsentTime},</if>
+            <if test="idCardCipher != null and idCardCipher == ''">identity_consent_time = NULL,</if>
+
+            <if test="openId != null">open_id = #{openId},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="passwordHash != null">password_hash = #{passwordHash},</if>
+            <if test="nickName != null">nick_name = #{nickName},</if>
+            <if test="avatar != null">avatar = #{avatar},</if>
+            <if test="levelName != null">level_name = #{levelName},</if>
+            <if test="earnings != null">earnings = #{earnings},</if>
+            <if test="withdrawable != null">withdrawable = #{withdrawable},</if>
+            <if test="shareCount != null">share_count = #{shareCount},</if>
+            <if test="visitCount != null">visit_count = #{visitCount},</if>
+            <if test="convertCount != null">convert_count = #{convertCount},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where member_id = #{memberId} and del_flag = '0'
+    </update>
+
+    <update id="deleteFyMemberByMemberId" parameterType="Long">
+        update fy_member set del_flag = '2' where member_id = #{memberId}
+    </update>
+
+    <update id="deductWithdrawable">
+        update fy_member
+        set withdrawable = withdrawable - #{amount}, update_time = sysdate()
+        where member_id = #{memberId}
+          and del_flag = '0'
+          and withdrawable &gt;= #{amount}
+    </update>
+
+    <update id="refundWithdrawable">
+        update fy_member
+        set withdrawable = withdrawable + #{amount}, update_time = sysdate()
+        where member_id = #{memberId} and del_flag = '0'
+    </update>
+
+    <update id="deleteFyMemberByMemberIds" parameterType="String">
+        update fy_member set del_flag = '2' where member_id in
+        <foreach item="memberId" collection="array" open="(" separator="," close=")">
+            #{memberId}
+        </foreach>
+    </update>
+</mapper>

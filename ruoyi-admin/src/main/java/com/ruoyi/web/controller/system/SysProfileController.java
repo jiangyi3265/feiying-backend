@@ -60,23 +60,29 @@ public class SysProfileController extends BaseController
      */
     @Log(title = "个人信息", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult updateProfile(@RequestBody SysUser user)
+    public AjaxResult updateProfile(@javax.validation.Valid @RequestBody com.ruoyi.common.core.domain.model.ProfileUpdateRequest user)
     {
         LoginUser loginUser = getLoginUser();
         SysUser currentUser = loginUser.getUser();
-        currentUser.setNickName(user.getNickName());
-        currentUser.setEmail(user.getEmail());
-        currentUser.setPhonenumber(user.getPhonenumber());
-        currentUser.setSex(user.getSex());
-        if (StringUtils.isNotEmpty(user.getPhonenumber()) && !userService.checkPhoneUnique(currentUser))
+        currentUser.setNickName(user.nickName.trim());
+        currentUser.setEmail(user.email);
+        currentUser.setPhonenumber(user.phonenumber);
+        currentUser.setSex(user.sex);
+        if (StringUtils.isNotEmpty(user.phonenumber) && !userService.checkPhoneUnique(currentUser))
         {
             return error("修改用户'" + loginUser.getUsername() + "'失败，手机号码已存在");
         }
-        if (StringUtils.isNotEmpty(user.getEmail()) && !userService.checkEmailUnique(currentUser))
+        if (StringUtils.isNotEmpty(user.email) && !userService.checkEmailUnique(currentUser))
         {
             return error("修改用户'" + loginUser.getUsername() + "'失败，邮箱账号已存在");
         }
-        if (userService.updateUserProfile(currentUser) > 0)
+        // Never write cached password/status/department back while updating profile fields.
+        SysUser changes = new SysUser(loginUser.getUserId());
+        changes.setNickName(currentUser.getNickName());
+        changes.setEmail(currentUser.getEmail());
+        changes.setPhonenumber(currentUser.getPhonenumber());
+        changes.setSex(currentUser.getSex());
+        if (userService.updateUserProfile(changes) > 0)
         {
             // 更新缓存用户信息
             tokenService.setLoginUser(loginUser);
@@ -94,6 +100,11 @@ public class SysProfileController extends BaseController
     {
         String oldPassword = params.get("oldPassword");
         String newPassword = params.get("newPassword");
+        com.ruoyi.common.utils.PasswordPolicy.requireValid(newPassword);
+        if (oldPassword == null || oldPassword.isEmpty())
+        {
+            throw new com.ruoyi.common.exception.ServiceException("请填写旧密码", 400);
+        }
         LoginUser loginUser = getLoginUser();
         Long userId = loginUser.getUserId();
         SysUser user = userService.selectUserById(userId);
@@ -134,7 +145,7 @@ public class SysProfileController extends BaseController
                 String oldAvatar = loginUser.getUser().getAvatar();
                 if (StringUtils.isNotEmpty(oldAvatar))
                 {
-                    FileUtils.deleteFile(RuoYiConfig.getProfile() + FileUtils.stripPrefix(oldAvatar));
+                    deleteOwnedAvatarPath(oldAvatar);
                 }
                 AjaxResult ajax = AjaxResult.success();
                 ajax.put("imgUrl", avatar);
@@ -144,6 +155,29 @@ public class SysProfileController extends BaseController
                 return ajax;
             }
         }
-        return error("上传图片异常，请联系管理员");
+        throw new com.ruoyi.common.exception.ServiceException("请选择有效的头像图片", 400);
+    }
+
+    /** Legacy database values are untrusted paths. Never follow them outside the avatar directory. */
+    private void deleteOwnedAvatarPath(String avatar)
+    {
+        if (avatar == null || !avatar.startsWith("/profile/avatar/") || avatar.indexOf('\\') >= 0
+                || avatar.contains("..") || avatar.chars().anyMatch(c -> c < 32)) return;
+        try
+        {
+            java.nio.file.Path profile = java.nio.file.Paths.get(RuoYiConfig.getProfile()).toRealPath();
+            java.nio.file.Path root = java.nio.file.Paths.get(RuoYiConfig.getAvatarPath()).toRealPath();
+            java.nio.file.Path candidate = profile.resolve(avatar.substring("/profile/".length())).normalize();
+            if (!root.startsWith(profile) || !candidate.startsWith(root)
+                    || !java.nio.file.Files.isRegularFile(candidate)) return;
+            java.nio.file.Path real = candidate.toRealPath();
+            if (!real.startsWith(root) || !real.startsWith(profile)) return;
+            java.nio.file.Files.deleteIfExists(candidate);
+        }
+        catch (java.io.IOException | java.nio.file.InvalidPathException e)
+        {
+            // The new avatar is already saved. Retaining an unsafe/missing legacy file is intentional.
+            org.slf4j.LoggerFactory.getLogger(getClass()).warn("旧头像清理未完成，请检查文件权限");
+        }
     }
 }

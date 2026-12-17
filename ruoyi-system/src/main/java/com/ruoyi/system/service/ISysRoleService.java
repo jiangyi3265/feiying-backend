@@ -89,6 +89,9 @@ public interface ISysRoleService
      */
     public void checkRoleDataScope(Long... roleIds);
 
+    /** Validate roles before granting them through any user/role assignment entry point. */
+    public void checkRoleGrant(String permission, Long... roleIds);
+
     /**
      * 通过角色ID查询角色使用数量
      * 

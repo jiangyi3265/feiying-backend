@@ -1,0 +1,21 @@
+-- Additive and repeatable. Preserve existing introductions, guarantees and prices.
+SET @notice_exists = (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='fy_activity' AND column_name='vehicle_requirements_blocks');
+SET @notice_sql = IF(@notice_exists=0, 'ALTER TABLE fy_activity ADD COLUMN vehicle_requirements_blocks MEDIUMTEXT NULL COMMENT ''车辆要求图文''', 'SELECT 1');
+PREPARE notice_statement FROM @notice_sql;
+EXECUTE notice_statement;
+DEALLOCATE PREPARE notice_statement;
+SET @notice_exists = (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='fy_activity' AND column_name='logistics_services_blocks');
+SET @notice_sql = IF(@notice_exists=0, 'ALTER TABLE fy_activity ADD COLUMN logistics_services_blocks MEDIUMTEXT NULL COMMENT ''后勤保障服务图文''', 'SELECT 1');
+PREPARE notice_statement FROM @notice_sql;
+EXECUTE notice_statement;
+DEALLOCATE PREPARE notice_statement;
+SET @notice_exists = (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='fy_activity' AND column_name='fee_includes_blocks');
+SET @notice_sql = IF(@notice_exists=0, 'ALTER TABLE fy_activity ADD COLUMN fee_includes_blocks MEDIUMTEXT NULL COMMENT ''费用包含图文''', 'SELECT 1');
+PREPARE notice_statement FROM @notice_sql;
+EXECUTE notice_statement;
+DEALLOCATE PREPARE notice_statement;
+SET @notice_exists = (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='fy_activity' AND column_name='fee_excludes_blocks');
+SET @notice_sql = IF(@notice_exists=0, 'ALTER TABLE fy_activity ADD COLUMN fee_excludes_blocks MEDIUMTEXT NULL COMMENT ''费用不含图文''', 'SELECT 1');
+PREPARE notice_statement FROM @notice_sql;
+EXECUTE notice_statement;
+DEALLOCATE PREPARE notice_statement;

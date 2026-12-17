@@ -78,10 +78,27 @@ public class SysUserController extends BaseController
     @Log(title = "用户管理", businessType = BusinessType.IMPORT)
     @PreAuthorize("@ss.hasPermi('system:user:import')")
     @PostMapping("/importData")
-    public AjaxResult importData(MultipartFile file, boolean updateSupport) throws Exception
+    public AjaxResult importData(@org.springframework.web.bind.annotation.RequestParam("file") MultipartFile file, boolean updateSupport) throws Exception
     {
+        String name = java.util.Objects.toString(file.getOriginalFilename(), "").toLowerCase(java.util.Locale.ROOT);
+        if (file.isEmpty() || file.getSize() > 5 * 1024 * 1024L || !(name.endsWith(".xlsx") || name.endsWith(".xls")))
+        {
+            throw new com.ruoyi.common.exception.ServiceException("请上传不超过5MB的有效Excel文件", 400);
+        }
         ExcelUtil<SysUser> util = new ExcelUtil<SysUser>(SysUser.class);
-        List<SysUser> userList = util.importExcel(file.getInputStream());
+        List<SysUser> userList;
+        try (java.io.InputStream input = file.getInputStream())
+        {
+            userList = util.importExcel(input);
+        }
+        catch (Exception e)
+        {
+            throw new com.ruoyi.common.exception.ServiceException("Excel内容或格式无效，请使用导入模板", 400);
+        }
+        if (userList.size() > 5000)
+        {
+            throw new com.ruoyi.common.exception.ServiceException("每次最多导入5000条记录", 400);
+        }
         String operName = getUsername();
         String message = userService.importUser(userList, updateSupport, operName);
         return success(message);
@@ -106,6 +123,8 @@ public class SysUserController extends BaseController
         {
             userService.checkUserDataScope(userId);
             SysUser sysUser = userService.selectUserById(userId);
+            if (sysUser == null || !"0".equals(sysUser.getDelFlag()))
+                throw new com.ruoyi.common.exception.ServiceException("用户不存在", 404);
             ajax.put(AjaxResult.DATA_TAG, sysUser);
             ajax.put("postIds", postService.selectPostListByUserId(userId));
             ajax.put("roleIds", sysUser.getRoles().stream().map(SysRole::getRoleId).collect(Collectors.toList()));
@@ -124,8 +143,12 @@ public class SysUserController extends BaseController
     @PostMapping
     public AjaxResult add(@Validated @RequestBody SysUser user)
     {
+        com.ruoyi.common.utils.PasswordPolicy.requireValid(user.getPassword());
+        if (StringUtils.isNotEmpty(user.getAvatar()))
+            throw new com.ruoyi.common.exception.ServiceException("头像请通过个人资料上传接口设置", 400);
+        user.setAvatar(null);
         deptService.checkDeptDataScope(user.getDeptId());
-        roleService.checkRoleDataScope(user.getRoleIds());
+        roleService.checkRoleGrant("system:user:add", user.getRoleIds());
         if (!userService.checkUserNameUnique(user))
         {
             return error("新增用户'" + user.getUserName() + "'失败，登录账号已存在");
@@ -151,10 +174,18 @@ public class SysUserController extends BaseController
     @PutMapping
     public AjaxResult edit(@Validated @RequestBody SysUser user)
     {
+        // Changing credentials requires system:user:resetPwd and hashing in its dedicated endpoint.
+        user.setPassword(null);
         userService.checkUserAllowed(user);
         userService.checkUserDataScope(user.getUserId());
+        SysUser existing = userService.selectUserById(user.getUserId());
+        if (existing == null || !"0".equals(existing.getDelFlag()))
+            throw new com.ruoyi.common.exception.ServiceException("用户不存在", 404);
+        if (user.getAvatar() != null && !java.util.Objects.equals(user.getAvatar(), existing.getAvatar()))
+            throw new com.ruoyi.common.exception.ServiceException("头像请通过个人资料上传接口设置", 400);
+        user.setAvatar(null);
         deptService.checkDeptDataScope(user.getDeptId());
-        roleService.checkRoleDataScope(user.getRoleIds());
+        roleService.checkRoleGrant("system:user:edit", user.getRoleIds());
         if (!userService.checkUserNameUnique(user))
         {
             return error("修改用户'" + user.getUserName() + "'失败，登录账号已存在");
@@ -194,6 +225,7 @@ public class SysUserController extends BaseController
     @PutMapping("/resetPwd")
     public AjaxResult resetPwd(@RequestBody SysUser user)
     {
+        com.ruoyi.common.utils.PasswordPolicy.requireValid(user.getPassword());
         userService.checkUserAllowed(user);
         userService.checkUserDataScope(user.getUserId());
         user.setPassword(SecurityUtils.encryptPassword(user.getPassword()));
@@ -209,6 +241,10 @@ public class SysUserController extends BaseController
     @PutMapping("/changeStatus")
     public AjaxResult changeStatus(@RequestBody SysUser user)
     {
+        if (user.getUserId() == null || !("0".equals(user.getStatus()) || "1".equals(user.getStatus())))
+        {
+            throw new com.ruoyi.common.exception.ServiceException("账号状态参数不合法", 400);
+        }
         userService.checkUserAllowed(user);
         userService.checkUserDataScope(user.getUserId());
         user.setUpdateBy(getUsername());
@@ -222,8 +258,10 @@ public class SysUserController extends BaseController
     @GetMapping("/authRole/{userId}")
     public AjaxResult authRole(@PathVariable("userId") Long userId)
     {
+        userService.checkUserDataScope(userId);
         AjaxResult ajax = AjaxResult.success();
         SysUser user = userService.selectUserById(userId);
+        if (user == null) throw new com.ruoyi.common.exception.ServiceException("用户不存在", 404);
         List<SysRole> roles = roleService.selectRolesByUserId(userId);
         ajax.put("user", user);
         ajax.put("roles", SecurityUtils.isAdmin(userId) ? roles : roles.stream().filter(r -> !r.isAdmin()).collect(Collectors.toList()));
@@ -238,8 +276,11 @@ public class SysUserController extends BaseController
     @PutMapping("/authRole")
     public AjaxResult insertAuthRole(Long userId, Long[] roleIds)
     {
+        if (userId == null || userService.selectUserById(userId) == null)
+            throw new com.ruoyi.common.exception.ServiceException("用户不存在", 404);
+        userService.checkUserAllowed(new SysUser(userId));
         userService.checkUserDataScope(userId);
-        roleService.checkRoleDataScope(roleIds);
+        roleService.checkRoleGrant("system:user:edit", roleIds);
         userService.insertUserAuth(userId, roleIds);
         return success();
     }

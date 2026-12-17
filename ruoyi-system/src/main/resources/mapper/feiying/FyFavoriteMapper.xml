@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.feiying.mapper.FyFavoriteMapper">
+
+    <resultMap type="FyFavorite" id="FyFavoriteResult">
+        <id     property="favoriteId" column="favorite_id" />
+        <result property="memberId" column="member_id" />
+        <result property="targetType" column="target_type" />
+        <result property="targetId" column="target_id" />
+        <result property="createTime" column="create_time" />
+    </resultMap>
+
+    <select id="selectTargetIds" resultType="Long">
+        select target_id from fy_favorite
+        where member_id = #{memberId} and target_type = #{targetType}
+    </select>
+
+    <select id="selectFavorite" resultMap="FyFavoriteResult">
+        select favorite_id, member_id, target_type, target_id, create_time from fy_favorite
+        where member_id = #{memberId} and target_type = #{targetType} and target_id = #{targetId}
+    </select>
+
+    <!-- ignore：并发重复收藏时按已收藏处理，不抛唯一键冲突 -->
+    <insert id="insertFavorite" parameterType="FyFavorite">
+        insert ignore into fy_favorite(member_id, target_type, target_id, create_time)
+        values(#{memberId}, #{targetType}, #{targetId}, #{createTime})
+    </insert>
+
+    <delete id="deleteFavorite">
+        delete from fy_favorite
+        where member_id = #{memberId} and target_type = #{targetType} and target_id = #{targetId}
+    </delete>
+</mapper>

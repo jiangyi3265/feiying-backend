@@ -23,6 +23,11 @@ import com.ruoyi.system.mapper.SysRoleMapper;
 import com.ruoyi.system.mapper.SysRoleMenuMapper;
 import com.ruoyi.system.mapper.SysUserRoleMapper;
 import com.ruoyi.system.service.ISysRoleService;
+import com.ruoyi.system.service.ISysUserService;
+import com.ruoyi.system.service.ISysDeptService;
+import com.ruoyi.system.service.ISysMenuService;
+import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.entity.SysMenu;
 
 /**
  * 角色 业务层处理
@@ -43,6 +48,15 @@ public class SysRoleServiceImpl implements ISysRoleService
 
     @Autowired
     private SysRoleDeptMapper roleDeptMapper;
+
+    @Autowired
+    private ISysUserService userService;
+
+    @Autowired
+    private ISysDeptService deptService;
+
+    @Autowired
+    private ISysMenuService menuService;
 
     /**
      * 根据条件分页查询角色数据
@@ -196,6 +210,12 @@ public class SysRoleServiceImpl implements ISysRoleService
     @Override
     public void checkRoleDataScope(Long... roleIds)
     {
+        if (roleIds == null) return;
+        for (Long roleId : roleIds)
+        {
+            SysRole role = roleId == null ? null : selectRoleById(roleId);
+            if (role == null || !"0".equals(role.getDelFlag())) throw new ServiceException("角色不存在", 404);
+        }
         if (!SecurityUtils.isAdmin())
         {
             for (Long roleId : roleIds)
@@ -233,6 +253,10 @@ public class SysRoleServiceImpl implements ISysRoleService
     @Transactional
     public int insertRole(SysRole role)
     {
+        checkRoleAllowed(role);
+        validateRoleMenus(role);
+        if (role.getDataScope() == null) role.setDataScope(SecurityUtils.isAdmin() ? "1" : "5");
+        validateGrantScope(role, "system:role:add");
         // 新增角色信息
         roleMapper.insertRole(role);
         return insertRoleMenu(role);
@@ -248,6 +272,9 @@ public class SysRoleServiceImpl implements ISysRoleService
     @Transactional
     public int updateRole(SysRole role)
     {
+        validateRoleMenus(role);
+        if (role.getDataScope() == null) role.setDataScope(selectRoleById(role.getRoleId()).getDataScope());
+        validateGrantScope(role, "system:role:edit");
         // 修改角色信息
         roleMapper.updateRole(role);
         // 删除角色与菜单关联
@@ -264,7 +291,9 @@ public class SysRoleServiceImpl implements ISysRoleService
     @Override
     public int updateRoleStatus(SysRole role)
     {
-        return roleMapper.updateRole(role);
+        if (role.getRoleId() == null || !("0".equals(role.getStatus()) || "1".equals(role.getStatus())))
+            throw new ServiceException("角色状态参数不合法", 400);
+        return roleMapper.updateRoleStatus(role);
     }
 
     /**
@@ -277,8 +306,17 @@ public class SysRoleServiceImpl implements ISysRoleService
     @Transactional
     public int authDataScope(SysRole role)
     {
+        if (role.getRoleId() == null || role.getDataScope() == null || !role.getDataScope().matches("[1-5]"))
+            throw new ServiceException("数据范围只能为1至5", 400);
+        if (role.getDeptIds() == null) throw new com.ruoyi.common.exception.ServiceException("部门权限列表不能为空，请传入数组");
+        for (Long deptId : role.getDeptIds())
+        {
+            if (deptId == null || deptService.selectDeptById(deptId) == null) throw new ServiceException("部门不存在", 400);
+            deptService.checkDeptDataScope(deptId);
+        }
+        validateGrantScope(role, "system:role:edit");
         // 修改角色信息
-        roleMapper.updateRole(role);
+        roleMapper.updateRoleDataScope(role);
         // 删除角色与部门关联
         roleDeptMapper.deleteRoleDeptByRoleId(role.getRoleId());
         // 新增角色和部门信息（数据权限）
@@ -295,7 +333,7 @@ public class SysRoleServiceImpl implements ISysRoleService
         int rows = 1;
         // 新增用户与角色管理
         List<SysRoleMenu> list = new ArrayList<SysRoleMenu>();
-        for (Long menuId : role.getMenuIds())
+        for (Long menuId : new java.util.LinkedHashSet<Long>(Arrays.asList(role.getMenuIds())))
         {
             SysRoleMenu rm = new SysRoleMenu();
             rm.setRoleId(role.getRoleId());
@@ -319,7 +357,7 @@ public class SysRoleServiceImpl implements ISysRoleService
         int rows = 1;
         // 新增角色与部门（数据权限）管理
         List<SysRoleDept> list = new ArrayList<SysRoleDept>();
-        for (Long deptId : role.getDeptIds())
+        for (Long deptId : new java.util.LinkedHashSet<Long>(Arrays.asList(role.getDeptIds())))
         {
             SysRoleDept rd = new SysRoleDept();
             rd.setRoleId(role.getRoleId());
@@ -386,6 +424,7 @@ public class SysRoleServiceImpl implements ISysRoleService
     @Override
     public int deleteAuthUser(SysUserRole userRole)
     {
+        checkAssignment(userRole.getRoleId(), new Long[] { userRole.getUserId() }, false);
         return userRoleMapper.deleteUserRoleInfo(userRole);
     }
 
@@ -399,6 +438,7 @@ public class SysRoleServiceImpl implements ISysRoleService
     @Override
     public int deleteAuthUsers(Long roleId, Long[] userIds)
     {
+        checkAssignment(roleId, userIds, false);
         return userRoleMapper.deleteUserRoleInfos(roleId, userIds);
     }
 
@@ -410,17 +450,117 @@ public class SysRoleServiceImpl implements ISysRoleService
      * @return 结果
      */
     @Override
+    @Transactional
     public int insertAuthUsers(Long roleId, Long[] userIds)
     {
+        checkAssignment(roleId, userIds, true);
         // 新增用户与角色管理
         List<SysUserRole> list = new ArrayList<SysUserRole>();
-        for (Long userId : userIds)
+        for (Long userId : new java.util.LinkedHashSet<Long>(Arrays.asList(userIds)))
         {
             SysUserRole ur = new SysUserRole();
             ur.setUserId(userId);
             ur.setRoleId(roleId);
             list.add(ur);
         }
-        return userRoleMapper.batchUserRole(list);
+        userRoleMapper.batchUserRoleIdempotent(list);
+        return 1;
+    }
+
+    /** Validate the entire batch before any write, including targets omitted by the filtered UI. */
+    private void checkAssignment(Long roleId, Long[] userIds, boolean assigning)
+    {
+        if (roleId == null || userIds == null || userIds.length == 0 || userIds.length > 500)
+            throw new ServiceException("请选择1至500个用户和有效角色", 400);
+        checkRoleAllowed(new SysRole(roleId));
+        checkRoleDataScope(roleId);
+        SysRole role = selectRoleById(roleId);
+        if (assigning && !"0".equals(role.getStatus())) throw new ServiceException("停用角色不能分配用户", 400);
+        if (assigning) checkRoleGrant("system:role:edit", roleId);
+        for (Long userId : userIds)
+        {
+            SysUser user = userId == null ? null : userService.selectUserById(userId);
+            if (user == null || !"0".equals(user.getDelFlag())) throw new ServiceException("用户不存在", 404);
+            userService.checkUserAllowed(user);
+            userService.checkUserDataScope(userId);
+        }
+    }
+
+    @Override
+    public void checkRoleGrant(String permission, Long... roleIds)
+    {
+        checkRoleDataScope(roleIds);
+        if (roleIds == null) return;
+        for (Long roleId : roleIds)
+        {
+            SysRole role = selectRoleById(roleId);
+            checkRoleAllowed(role);
+            if (!"0".equals(role.getStatus())) throw new ServiceException("停用角色不能分配用户", 400);
+            requireOwnedPermissions(menuService.selectMenuPermsByRoleId(roleId));
+            validateGrantScope(role, permission);
+        }
+    }
+
+    private void validateRoleMenus(SysRole role)
+    {
+        if (role.getMenuIds() == null || role.getMenuIds().length > 5000)
+            throw new ServiceException("请传入有效的菜单权限数组（最多5000项）", 400);
+        Set<String> permissions = new HashSet<>();
+        for (Long menuId : role.getMenuIds())
+        {
+            SysMenu menu = menuId == null ? null : menuService.selectMenuById(menuId);
+            if (menu == null) throw new ServiceException("菜单不存在", 404);
+            if (StringUtils.isNotBlank(menu.getPerms()))
+                permissions.addAll(Arrays.asList(menu.getPerms().split(",")));
+        }
+        requireOwnedPermissions(permissions);
+    }
+
+    /** Role management permission does not confer authority to grant unrelated permissions. */
+    private void requireOwnedPermissions(Set<String> permissions)
+    {
+        if (SecurityUtils.isAdmin()) return;
+        Set<String> owned = SecurityUtils.getLoginUser().getPermissions();
+        for (String permission : permissions)
+        {
+            if (StringUtils.isNotBlank(permission) && (owned == null || !owned.contains(permission.trim())))
+                throw new ServiceException("不能授予超出当前账号范围的菜单权限", 403);
+        }
+    }
+
+    /** Dynamic scopes follow all > department descendants > department > self.
+     * Custom scopes are checked department by department through the current data filter. */
+    private void validateGrantScope(SysRole target, String permission)
+    {
+        String desired = target.getDataScope();
+        if (desired == null || !desired.matches("[1-5]")) throw new ServiceException("数据范围只能为1至5", 400);
+        if (SecurityUtils.isAdmin()) return;
+        boolean all = false, descendants = false, department = false;
+        for (SysRole owned : SecurityUtils.getLoginUser().getUser().getRoles())
+        {
+            if (!"0".equals(owned.getStatus())) continue;
+            Set<String> permissions = owned.getPermissions();
+            if (permissions == null || !permissions.contains(permission)) continue;
+            all |= "1".equals(owned.getDataScope());
+            descendants |= "4".equals(owned.getDataScope());
+            department |= "3".equals(owned.getDataScope());
+        }
+        if (all) return;
+        if ("2".equals(desired))
+        {
+            Long[] deptIds = target.getDeptIds();
+            if (deptIds == null && target.getRoleId() != null)
+                deptIds = deptService.selectDeptListByRoleId(target.getRoleId()).toArray(new Long[0]);
+            if (deptIds == null) throw new ServiceException("请传入自定义数据范围的部门数组", 400);
+            for (Long deptId : deptIds)
+            {
+                if (deptId == null || deptService.selectDeptById(deptId) == null) throw new ServiceException("部门不存在", 404);
+                deptService.checkDeptDataScope(deptId);
+            }
+            return;
+        }
+        if ("5".equals(desired) || "3".equals(desired) && (department || descendants)
+                || "4".equals(desired) && descendants) return;
+        throw new ServiceException("不能授予超出当前账号范围的数据权限", 403);
     }
 }

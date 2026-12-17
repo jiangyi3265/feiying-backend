@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.feiying.mapper.FyStoryMapper">
+
+    <resultMap type="FyStory" id="FyStoryResult">
+        <id     property="storyId" column="story_id" />
+        <result property="title" column="title" />
+        <result property="meta" column="meta" />
+        <result property="content" column="content" />
+        <result property="image" column="image" />
+        <result property="video" column="video" />
+        <result property="orderNum" column="order_num" />
+        <result property="status" column="status" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+        <result property="remark" column="remark" />
+    </resultMap>
+
+    <sql id="selectFyStoryVo">
+        select story_id, title, meta, content, image, video, order_num, status, create_by, create_time, update_by, update_time, remark from fy_story
+    </sql>
+
+    <select id="selectFyStoryList" parameterType="FyStory" resultMap="FyStoryResult">
+        <include refid="selectFyStoryVo"/>
+        <where>
+            del_flag = '0'
+            <if test="title != null and title != ''"> and title like concat('%', #{title}, '%')</if>
+            <if test="status != null and status != ''"> and status = #{status}</if>
+        </where>
+        order by order_num asc, story_id asc
+    </select>
+
+    <select id="selectFyStoryByStoryId" parameterType="Long" resultMap="FyStoryResult">
+        <include refid="selectFyStoryVo"/>
+        where story_id = #{storyId} and del_flag = '0'
+    </select>
+
+    <insert id="insertFyStory" parameterType="FyStory" useGeneratedKeys="true" keyProperty="storyId">
+        insert into fy_story
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="storyId != null">story_id,</if>
+            <if test="title != null">title,</if>
+            <if test="meta != null">meta,</if>
+            <if test="content != null">content,</if>
+            <if test="image != null">image,</if>
+            <if test="video != null">video,</if>
+            <if test="orderNum != null">order_num,</if>
+            <if test="status != null">status,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="storyId != null">#{storyId},</if>
+            <if test="title != null">#{title},</if>
+            <if test="meta != null">#{meta},</if>
+            <if test="content != null">#{content},</if>
+            <if test="image != null">#{image},</if>
+            <if test="video != null">#{video},</if>
+            <if test="orderNum != null">#{orderNum},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateFyStory" parameterType="FyStory">
+        update fy_story
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="title != null">title = #{title},</if>
+            <if test="meta != null">meta = #{meta},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="image != null">image = #{image},</if>
+            <if test="video != null">video = #{video},</if>
+            <if test="orderNum != null">order_num = #{orderNum},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where story_id = #{storyId}
+    </update>
+
+    <update id="deleteFyStoryByStoryId" parameterType="Long">
+        update fy_story set del_flag = '2' where story_id = #{storyId}
+    </update>
+
+    <update id="deleteFyStoryByStoryIds" parameterType="String">
+        update fy_story set del_flag = '2' where story_id in
+        <foreach item="storyId" collection="array" open="(" separator="," close=")">
+            #{storyId}
+        </foreach>
+    </update>
+</mapper>

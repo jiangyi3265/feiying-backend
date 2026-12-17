@@ -71,7 +71,8 @@ public class UserConstants
      * 用户名长度限制
      */
     public static final int USERNAME_MIN_LENGTH = 2;
-    public static final int USERNAME_MAX_LENGTH = 20;
+    // Must match SysUser account validation and the user-management form.
+    public static final int USERNAME_MAX_LENGTH = 30;
 
     /**
      * 密码长度限制

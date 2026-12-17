@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.feiying.mapper.FyActivityGuaranteeMapper">
+
+    <resultMap type="FyActivityGuarantee" id="FyActivityGuaranteeResult">
+        <id     property="guaranteeId" column="guarantee_id" />
+        <result property="activityId" column="activity_id" />
+        <result property="icon" column="icon" />
+        <result property="title" column="title" />
+        <result property="description" column="description" />
+        <result property="fullDescription" column="full_description" />
+        <result property="orderNum" column="order_num" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <sql id="selectFyActivityGuaranteeVo">
+        select guarantee_id, activity_id, icon, title, description, full_description, order_num, create_by, create_time, update_by, update_time from fy_activity_guarantee
+    </sql>
+
+    <select id="selectFyActivityGuaranteeList" parameterType="FyActivityGuarantee" resultMap="FyActivityGuaranteeResult">
+        <include refid="selectFyActivityGuaranteeVo"/>
+        <where>
+            <if test="activityId != null"> and activity_id = #{activityId}</if>
+            <if test="title != null and title != ''"> and title like concat('%', #{title}, '%')</if>
+        </where>
+        order by order_num asc, guarantee_id asc
+    </select>
+
+    <select id="selectFyActivityGuaranteeByGuaranteeId" parameterType="Long" resultMap="FyActivityGuaranteeResult">
+        <include refid="selectFyActivityGuaranteeVo"/>
+        where guarantee_id = #{guaranteeId}
+    </select>
+
+    <insert id="insertFyActivityGuarantee" parameterType="FyActivityGuarantee" useGeneratedKeys="true" keyProperty="guaranteeId">
+        insert into fy_activity_guarantee
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="guaranteeId != null">guarantee_id,</if>
+            <if test="activityId != null">activity_id,</if>
+            <if test="icon != null">icon,</if>
+            <if test="title != null">title,</if>
+            <if test="description != null">description,</if>
+            <if test="fullDescription != null">full_description,</if>
+            <if test="orderNum != null">order_num,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="guaranteeId != null">#{guaranteeId},</if>
+            <if test="activityId != null">#{activityId},</if>
+            <if test="icon != null">#{icon},</if>
+            <if test="title != null">#{title},</if>
+            <if test="description != null">#{description},</if>
+            <if test="fullDescription != null">#{fullDescription},</if>
+            <if test="orderNum != null">#{orderNum},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateFyActivityGuarantee" parameterType="FyActivityGuarantee">
+        update fy_activity_guarantee
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="activityId != null">activity_id = #{activityId},</if>
+            <if test="icon != null">icon = #{icon},</if>
+            <if test="title != null">title = #{title},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="fullDescription != null">full_description = #{fullDescription},</if>
+            <if test="orderNum != null">order_num = #{orderNum},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where guarantee_id = #{guaranteeId}
+    </update>
+
+    <delete id="deleteFyActivityGuaranteeByGuaranteeId" parameterType="Long">
+        delete from fy_activity_guarantee where guarantee_id = #{guaranteeId}
+    </delete>
+
+    <delete id="deleteFyActivityGuaranteeByGuaranteeIds" parameterType="String">
+        delete from fy_activity_guarantee where guarantee_id in
+        <foreach item="guaranteeId" collection="array" open="(" separator="," close=")">
+            #{guaranteeId}
+        </foreach>
+    </delete>
+</mapper>

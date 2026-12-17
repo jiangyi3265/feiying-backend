@@ -29,6 +29,7 @@ import io.swagger.annotations.ApiOperation;
  */
 @Api("用户信息管理")
 @RestController
+@org.springframework.context.annotation.Profile("demo")
 @RequestMapping("/test/user")
 public class TestController extends BaseController
 {

@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.feiying.mapper.FySignupMapper">
+
+    <resultMap type="FySignup" id="FySignupResult">
+        <id     property="signupId" column="signup_id" />
+        <result property="signupNo" column="signup_no" />
+        <result property="requestId" column="request_id" />
+        <result property="activityId" column="activity_id" />
+        <result property="activityName" column="activity_name" />
+        <result property="memberId" column="member_id" />
+        <result property="vehicleId" column="vehicle_id" />
+        <result property="contactName" column="contact_name" />
+        <result property="phone" column="phone" />
+        <result property="peopleNum" column="people_num" />
+        <result property="companions" column="companions" typeHandler="com.ruoyi.feiying.util.SignupCompanionsTypeHandler" />
+        <result property="companionsVersion" column="companions_version" />
+        <result property="amount" column="amount" />
+        <result property="signupStatus" column="signup_status" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+        <result property="remark" column="remark" />
+    </resultMap>
+
+    <sql id="selectFySignupVo">
+        select signup_id, signup_no, request_id, activity_id, activity_name, member_id, vehicle_id, contact_name, phone, people_num, companions, companions_version, amount, signup_status, create_by, create_time, update_by, update_time, remark from fy_signup
+    </sql>
+
+    <select id="selectFySignupList" parameterType="FySignup" resultMap="FySignupResult">
+        <include refid="selectFySignupVo"/>
+        <where>
+            del_flag = '0'
+            <if test="signupNo != null and signupNo != ''"> and signup_no like concat('%', #{signupNo}, '%')</if>
+            <if test="requestId != null and requestId != ''"> and request_id = #{requestId}</if>
+            <if test="activityId != null"> and activity_id = #{activityId}</if>
+            <if test="activityName != null and activityName != ''"> and activity_name like concat('%', #{activityName}, '%')</if>
+            <if test="memberId != null"> and member_id = #{memberId}</if>
+            <if test="contactName != null and contactName != ''"> and contact_name like concat('%', #{contactName}, '%')</if>
+            <if test="phone != null and phone != ''"> and phone like concat('%', #{phone}, '%')</if>
+            <if test="signupStatus != null and signupStatus != ''"> and signup_status = #{signupStatus}</if>
+        </where>
+        order by signup_id desc
+    </select>
+
+    <select id="selectSignupPaymentIdForUpdate" parameterType="Long" resultType="Long">
+        select id from fy_business_payment where kind='SIGNUP' and business_id=#{signupId} for update
+    </select>
+
+    <select id="selectFySignupForUpdate" parameterType="Long" resultMap="FySignupResult">
+        <include refid="selectFySignupVo"/>
+        where signup_id = #{signupId} and del_flag = '0' for update
+    </select>
+
+    <select id="selectFySignupBySignupId" parameterType="Long" resultMap="FySignupResult">
+        <include refid="selectFySignupVo"/>
+        where signup_id = #{signupId} and del_flag = '0'
+    </select>
+
+    <select id="selectFySignupByRequestId" parameterType="String" resultMap="FySignupResult">
+        <include refid="selectFySignupVo"/>
+        where request_id = #{requestId} and del_flag = '0'
+    </select>
+
+    <insert id="insertFySignup" parameterType="FySignup" useGeneratedKeys="true" keyProperty="signupId">
+        insert into fy_signup
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="signupId != null">signup_id,</if>
+            <if test="signupNo != null">signup_no,</if>
+            <if test="requestId != null">request_id,</if>
+            <if test="activityId != null">activity_id,</if>
+            <if test="activityName != null">activity_name,</if>
+            <if test="memberId != null">member_id,</if>
+            <if test="vehicleId != null">vehicle_id,</if>
+            <if test="contactName != null">contact_name,</if>
+            <if test="phone != null">phone,</if>
+            <if test="peopleNum != null">people_num,</if>
+            <if test="companions != null">companions,</if>
+            <if test="companionsVersion != null">companions_version,</if>
+            <if test="amount != null">amount,</if>
+            <if test="signupStatus != null">signup_status,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="signupId != null">#{signupId},</if>
+            <if test="signupNo != null">#{signupNo},</if>
+            <if test="requestId != null">#{requestId},</if>
+            <if test="activityId != null">#{activityId},</if>
+            <if test="activityName != null">#{activityName},</if>
+            <if test="memberId != null">#{memberId},</if>
+            <if test="vehicleId != null">#{vehicleId},</if>
+            <if test="contactName != null">#{contactName},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="peopleNum != null">#{peopleNum},</if>
+            <if test="companions != null">#{companions,typeHandler=com.ruoyi.feiying.util.SignupCompanionsTypeHandler},</if>
+            <if test="companionsVersion != null">#{companionsVersion},</if>
+            <if test="amount != null">#{amount},</if>
+            <if test="signupStatus != null">#{signupStatus},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateFySignup" parameterType="FySignup">
+        update fy_signup
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="signupNo != null">signup_no = #{signupNo},</if>
+            <if test="requestId != null">request_id = #{requestId},</if>
+            <if test="activityId != null">activity_id = #{activityId},</if>
+            <if test="activityName != null">activity_name = #{activityName},</if>
+            <if test="memberId != null">member_id = #{memberId},</if>
+            <if test="vehicleId != null">vehicle_id = #{vehicleId},</if>
+            <if test="contactName != null">contact_name = #{contactName},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="peopleNum != null">people_num = #{peopleNum},</if>
+            <if test="companions != null">companions = #{companions,typeHandler=com.ruoyi.feiying.util.SignupCompanionsTypeHandler},</if>
+            <if test="companionsVersion != null">companions_version = #{companionsVersion},</if>
+            <if test="amount != null">amount = #{amount},</if>
+            <if test="signupStatus != null">signup_status = #{signupStatus},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where signup_id = #{signupId}
+    </update>
+
+    <update id="deleteFySignupBySignupId" parameterType="Long">
+        update fy_signup set del_flag = '2' where signup_id = #{signupId}
+    </update>
+
+    <update id="deleteFySignupBySignupIds" parameterType="String">
+        update fy_signup set del_flag = '2' where signup_id in
+        <foreach item="signupId" collection="array" open="(" separator="," close=")">
+            #{signupId}
+        </foreach>
+    </update>
+</mapper>

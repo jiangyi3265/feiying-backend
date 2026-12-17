@@ -103,6 +103,8 @@ public class DataScopeAspect
         for (SysRole role : user.getRoles())
         {
             String dataScope = role.getDataScope();
+            // Unknown/legacy values must never turn an empty filter into unrestricted access.
+            if (dataScope == null || !dataScope.matches("[1-5]")) continue;
             if (conditions.contains(dataScope) || StringUtils.equals(role.getStatus(), UserConstants.ROLE_DISABLE))
             {
                 continue;

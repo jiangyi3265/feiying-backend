@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.feiying.mapper.FyPromotionCustomerMapper">
+
+    <resultMap type="FyPromotionCustomer" id="FyPromotionCustomerResult">
+        <id     property="customerId" column="customer_id" />
+        <result property="memberId" column="member_id" />
+        <result property="customerName" column="customer_name" />
+        <result property="activityId" column="activity_id" />
+        <result property="activityName" column="activity_name" />
+        <result property="image" column="image" />
+        <result property="commission" column="commission" />
+        <result property="settleStatus" column="settle_status" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+        <result property="remark" column="remark" />
+    </resultMap>
+
+    <sql id="selectFyPromotionCustomerVo">
+        select customer_id, member_id, customer_name, activity_id, activity_name, image, commission, settle_status, create_by, create_time, update_by, update_time, remark from fy_promotion_customer
+    </sql>
+
+    <select id="selectFyPromotionCustomerList" parameterType="FyPromotionCustomer" resultMap="FyPromotionCustomerResult">
+        <include refid="selectFyPromotionCustomerVo"/>
+        <where>
+            del_flag = '0'
+            <if test="memberId != null"> and member_id = #{memberId}</if>
+            <if test="customerName != null and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="activityName != null and activityName != ''"> and activity_name like concat('%', #{activityName}, '%')</if>
+            <if test="settleStatus != null and settleStatus != ''"> and settle_status = #{settleStatus}</if>
+        </where>
+        order by customer_id desc
+    </select>
+
+    <select id="selectFyPromotionCustomerByCustomerId" parameterType="Long" resultMap="FyPromotionCustomerResult">
+        <include refid="selectFyPromotionCustomerVo"/>
+        where customer_id = #{customerId} and del_flag = '0'
+    </select>
+
+    <insert id="insertFyPromotionCustomer" parameterType="FyPromotionCustomer" useGeneratedKeys="true" keyProperty="customerId">
+        insert into fy_promotion_customer
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="customerId != null">customer_id,</if>
+            <if test="memberId != null">member_id,</if>
+            <if test="customerName != null">customer_name,</if>
+            <if test="activityId != null">activity_id,</if>
+            <if test="activityName != null">activity_name,</if>
+            <if test="image != null">image,</if>
+            <if test="commission != null">commission,</if>
+            <if test="settleStatus != null">settle_status,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="customerId != null">#{customerId},</if>
+            <if test="memberId != null">#{memberId},</if>
+            <if test="customerName != null">#{customerName},</if>
+            <if test="activityId != null">#{activityId},</if>
+            <if test="activityName != null">#{activityName},</if>
+            <if test="image != null">#{image},</if>
+            <if test="commission != null">#{commission},</if>
+            <if test="settleStatus != null">#{settleStatus},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateFyPromotionCustomer" parameterType="FyPromotionCustomer">
+        update fy_promotion_customer
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="memberId != null">member_id = #{memberId},</if>
+            <if test="customerName != null">customer_name = #{customerName},</if>
+            <if test="activityId != null">activity_id = #{activityId},</if>
+            <if test="activityName != null">activity_name = #{activityName},</if>
+            <if test="image != null">image = #{image},</if>
+            <if test="commission != null">commission = #{commission},</if>
+            <if test="settleStatus != null">settle_status = #{settleStatus},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where customer_id = #{customerId}
+    </update>
+
+    <update id="deleteFyPromotionCustomerByCustomerId" parameterType="Long">
+        update fy_promotion_customer set del_flag = '2' where customer_id = #{customerId}
+    </update>
+
+    <update id="deleteFyPromotionCustomerByCustomerIds" parameterType="String">
+        update fy_promotion_customer set del_flag = '2' where customer_id in
+        <foreach item="customerId" collection="array" open="(" separator="," close=")">
+            #{customerId}
+        </foreach>
+    </update>
+</mapper>

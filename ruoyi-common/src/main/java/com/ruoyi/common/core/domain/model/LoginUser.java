@@ -71,6 +71,13 @@ public class LoginUser implements UserDetails
      */
     private SysUser user;
 
+    /** Internal Redis credential revision; never return LoginUser as a public response DTO. */
+    private String sessionVersion;
+
+    public String getSessionVersion() { return sessionVersion; }
+
+    public void setSessionVersion(String sessionVersion) { this.sessionVersion = sessionVersion; }
+
     public LoginUser()
     {
     }

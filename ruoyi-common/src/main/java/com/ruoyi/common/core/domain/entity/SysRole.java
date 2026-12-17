@@ -4,6 +4,7 @@ import java.util.Set;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
+import javax.validation.constraints.Pattern;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.annotation.Excel;
@@ -129,6 +130,7 @@ public class SysRole extends BaseEntity
         this.roleSort = roleSort;
     }
 
+    @Pattern(regexp = "[1-5]", message = "数据范围只能为1至5")
     public String getDataScope()
     {
         return dataScope;
@@ -159,6 +161,7 @@ public class SysRole extends BaseEntity
         this.deptCheckStrictly = deptCheckStrictly;
     }
 
+    @Pattern(regexp = "[01]", message = "角色状态只能为0或1")
     public String getStatus()
     {
         return status;

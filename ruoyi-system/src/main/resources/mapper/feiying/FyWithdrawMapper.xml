@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.feiying.mapper.FyWithdrawMapper">
+
+    <resultMap type="FyWithdraw" id="FyWithdrawResult">
+        <id     property="withdrawId" column="withdraw_id" />
+        <result property="requestId" column="request_id" />
+        <result property="memberId" column="member_id" />
+        <result property="amount" column="amount" />
+        <result property="withdrawStatus" column="withdraw_status" />
+        <result property="auditRemark" column="audit_remark" />
+        <result property="auditTime" column="audit_time" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+        <result property="remark" column="remark" />
+    </resultMap>
+
+    <sql id="selectFyWithdrawVo">
+        select withdraw_id, request_id, member_id, amount, withdraw_status, audit_remark, audit_time, create_by, create_time, update_by, update_time, remark from fy_withdraw
+    </sql>
+
+    <select id="selectFyWithdrawList" parameterType="FyWithdraw" resultMap="FyWithdrawResult">
+        <include refid="selectFyWithdrawVo"/>
+        <where>
+            del_flag = '0'
+            <if test="memberId != null"> and member_id = #{memberId}</if>
+            <if test="withdrawStatus != null and withdrawStatus != ''"> and withdraw_status = #{withdrawStatus}</if>
+        </where>
+        order by withdraw_id desc
+    </select>
+
+    <select id="selectFyWithdrawForUpdate" parameterType="Long" resultMap="FyWithdrawResult">
+        <include refid="selectFyWithdrawVo"/>
+        where withdraw_id = #{withdrawId} and del_flag = '0' for update
+    </select>
+
+    <select id="selectFyWithdrawByWithdrawId" parameterType="Long" resultMap="FyWithdrawResult">
+        <include refid="selectFyWithdrawVo"/>
+        where withdraw_id = #{withdrawId} and del_flag = '0'
+    </select>
+
+    <select id="selectFyWithdrawByRequestId" parameterType="String" resultMap="FyWithdrawResult">
+        <include refid="selectFyWithdrawVo"/>
+        where request_id = #{requestId} and del_flag = '0'
+    </select>
+
+    <insert id="insertFyWithdraw" parameterType="FyWithdraw" useGeneratedKeys="true" keyProperty="withdrawId">
+        insert into fy_withdraw
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="withdrawId != null">withdraw_id,</if>
+            <if test="requestId != null">request_id,</if>
+            <if test="memberId != null">member_id,</if>
+            <if test="amount != null">amount,</if>
+            <if test="withdrawStatus != null">withdraw_status,</if>
+            <if test="auditRemark != null">audit_remark,</if>
+            <if test="auditTime != null">audit_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="withdrawId != null">#{withdrawId},</if>
+            <if test="requestId != null">#{requestId},</if>
+            <if test="memberId != null">#{memberId},</if>
+            <if test="amount != null">#{amount},</if>
+            <if test="withdrawStatus != null">#{withdrawStatus},</if>
+            <if test="auditRemark != null">#{auditRemark},</if>
+            <if test="auditTime != null">#{auditTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateFyWithdraw" parameterType="FyWithdraw">
+        update fy_withdraw
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="memberId != null">member_id = #{memberId},</if>
+            <if test="amount != null">amount = #{amount},</if>
+            <if test="withdrawStatus != null">withdraw_status = #{withdrawStatus},</if>
+            <if test="auditRemark != null">audit_remark = #{auditRemark},</if>
+            <if test="auditTime != null">audit_time = #{auditTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where withdraw_id = #{withdrawId}
+    </update>
+
+    <update id="deleteFyWithdrawByWithdrawId" parameterType="Long">
+        update fy_withdraw set del_flag = '2' where withdraw_id = #{withdrawId}
+    </update>
+
+    <update id="deleteFyWithdrawByWithdrawIds" parameterType="String">
+        update fy_withdraw set del_flag = '2' where withdraw_id in
+        <foreach item="withdrawId" collection="array" open="(" separator="," close=")">
+            #{withdrawId}
+        </foreach>
+    </update>
+</mapper>

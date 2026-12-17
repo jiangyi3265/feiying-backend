@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.feiying.mapper.FyActivityItineraryMapper">
+
+    <resultMap type="FyActivityItinerary" id="FyActivityItineraryResult">
+        <id     property="itineraryId" column="itinerary_id" />
+        <result property="activityId" column="activity_id" />
+        <result property="dayLabel" column="day_label" />
+        <result property="title" column="title" />
+        <result property="description" column="description" />
+        <result property="descriptionBlocks" column="description_blocks" typeHandler="com.ruoyi.feiying.util.ContentBlocksTypeHandler" />
+        <result property="orderNum" column="order_num" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <sql id="selectFyActivityItineraryVo">
+        select itinerary_id, activity_id, day_label, title, description, description_blocks, order_num, create_by, create_time, update_by, update_time from fy_activity_itinerary
+    </sql>
+
+    <select id="selectFyActivityItineraryList" parameterType="FyActivityItinerary" resultMap="FyActivityItineraryResult">
+        <include refid="selectFyActivityItineraryVo"/>
+        <where>
+            <if test="activityId != null"> and activity_id = #{activityId}</if>
+            <if test="title != null and title != ''"> and title like concat('%', #{title}, '%')</if>
+        </where>
+        order by order_num asc, itinerary_id asc
+    </select>
+
+    <select id="selectFyActivityItineraryByItineraryId" parameterType="Long" resultMap="FyActivityItineraryResult">
+        <include refid="selectFyActivityItineraryVo"/>
+        where itinerary_id = #{itineraryId}
+    </select>
+
+    <insert id="insertFyActivityItinerary" parameterType="FyActivityItinerary" useGeneratedKeys="true" keyProperty="itineraryId">
+        insert into fy_activity_itinerary
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="itineraryId != null">itinerary_id,</if>
+            <if test="activityId != null">activity_id,</if>
+            <if test="dayLabel != null">day_label,</if>
+            <if test="title != null">title,</if>
+            <if test="description != null">description,</if>
+            <if test="descriptionBlocks != null">description_blocks,</if>
+            <if test="orderNum != null">order_num,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="itineraryId != null">#{itineraryId},</if>
+            <if test="activityId != null">#{activityId},</if>
+            <if test="dayLabel != null">#{dayLabel},</if>
+            <if test="title != null">#{title},</if>
+            <if test="description != null">#{description},</if>
+            <if test="descriptionBlocks != null">#{descriptionBlocks,typeHandler=com.ruoyi.feiying.util.ContentBlocksTypeHandler},</if>
+            <if test="orderNum != null">#{orderNum},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateFyActivityItinerary" parameterType="FyActivityItinerary">
+        update fy_activity_itinerary
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="activityId != null">activity_id = #{activityId},</if>
+            <if test="dayLabel != null">day_label = #{dayLabel},</if>
+            <if test="title != null">title = #{title},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="descriptionBlocks != null">description_blocks = #{descriptionBlocks,typeHandler=com.ruoyi.feiying.util.ContentBlocksTypeHandler},</if>
+            <if test="orderNum != null">order_num = #{orderNum},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where itinerary_id = #{itineraryId}
+    </update>
+
+    <delete id="deleteFyActivityItineraryByItineraryId" parameterType="Long">
+        delete from fy_activity_itinerary where itinerary_id = #{itineraryId}
+    </delete>
+
+    <delete id="deleteFyActivityItineraryByItineraryIds" parameterType="String">
+        delete from fy_activity_itinerary where itinerary_id in
+        <foreach item="itineraryId" collection="array" open="(" separator="," close=")">
+            #{itineraryId}
+        </foreach>
+    </delete>
+</mapper>
